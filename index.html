@@ -1017,56 +1017,99 @@
 <style id="dialerStyle">
   body.dl-open{overflow:hidden;}
   #btnTopDialer.active{background:rgba(255,255,255,.22);}
-  body.dl-open .toast{z-index:4000;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);}
-  #dlOverlay{position:fixed;inset:0;z-index:3000;display:none;background:#000;color:#fff;flex-direction:column;
-    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+  body.dl-open .toast{z-index:4000;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);}
+  #dlOverlay{position:fixed;inset:0;z-index:3000;display:none;flex-direction:column;background:#fff;color:#000;
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overflow:hidden;}
   #dlOverlay.open{display:flex;}
-  #dlOverlay button{font-family:inherit;color:inherit;}
-  .dl-top{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 6px;min-height:48px;}
-  .dl-top .dl-ttl{font-size:17px;font-weight:600;}
-  .dl-top button{background:none;border:none;color:#0a84ff;font-size:17px;padding:6px 4px;cursor:pointer;}
+  #dlOverlay button{font-family:inherit;color:inherit;cursor:pointer;}
+  .dl-head{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;}
+  .dl-title{text-align:center;font-size:17px;font-weight:700;}
+  .dl-pill{height:48px;padding:0 24px;border:none;border-radius:24px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.09);font-size:17px;font-weight:500;}
+  .dl-round{width:48px;height:48px;border:none;border-radius:50%;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.09);display:flex;align-items:center;justify-content:center;padding:0;}
+  .dl-round svg{width:24px;height:24px;}
+  .dl-round[hidden]{display:flex;visibility:hidden;}
+  .dl-menu{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:20;min-width:230px;background:rgba(250,250,252,.98);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.22);padding:6px 0;}
+  .dl-menu[hidden]{display:none;}
+  #dlOverlay .dl-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;font-size:17px;padding:11px 18px;text-align:left;}
+  .dl-menu button:active{background:#e5e5ea;} .dl-menu .ck{color:#0a84ff;font-weight:700;} .dl-menu .red{color:#ff3b30;}
+  #dlOverlay .dl-searchbar button{color:#0a84ff;}
+  .dl-searchbar{display:flex;align-items:center;gap:10px;margin:0 16px 6px;}
+  .dl-searchbar[hidden]{display:none;}
+  .dl-searchbar input{flex:1;height:44px;border:none;border-radius:22px;background:#f0f0f4;font-size:17px;padding:0 18px;outline:none;font-family:inherit;user-select:text;-webkit-user-select:text;}
+  .dl-searchbar button{background:none;border:none;color:#0a84ff;font-size:17px;}
   .dl-pane{flex:1;min-height:0;display:none;flex-direction:column;}
   .dl-pane.on{display:flex;}
+  .dl-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 120px;}
+  .dl-sec{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.96);padding:5px 18px;font-size:14px;font-weight:700;color:#8e8e93;}
+  .dl-item{position:relative;display:flex;align-items:center;gap:14px;padding:11px 16px;cursor:pointer;}
+  .dl-item::after{content:'';position:absolute;left:86px;right:0;bottom:0;border-bottom:.5px solid #d6d6db;}
+  .dl-item:active{background:#f2f2f7;}
+  .dl-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,#a9b6e6,#7783c4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:23px;flex-shrink:0;overflow:hidden;}
+  .dl-av svg{width:56px;height:56px;}
+  .dl-mid{flex:1;min-width:0;}
+  .dl-mid .n{font-size:19px;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;}
+  .dl-mid .s{display:flex;align-items:center;gap:5px;font-size:15px;color:#8e8e93;margin-top:1px;overflow:hidden;white-space:nowrap;}
+  .dl-mid .s span{overflow:hidden;text-overflow:ellipsis;}
+  .dl-mid .s svg{width:13px;height:13px;flex-shrink:0;}
+  .dl-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .dl-time{font-size:16.5px;color:#8e8e93;}
+  .dl-pend{text-align:right;line-height:1.15;}
+  .dl-pend small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.4px;color:#8e8e93;text-transform:uppercase;}
+  .dl-pend b{font-size:16.5px;font-weight:700;color:#8e8e93;} .dl-pend.due b{color:#ff3b30;}
+  #dlOverlay .dl-go{width:46px;height:46px;border-radius:50%;background:#f0f0f4;border:none;display:flex;align-items:center;justify-content:center;padding:0;color:#0a84ff;flex-shrink:0;}
+  .dl-go svg{width:21px;height:21px;} #dlOverlay .dl-go.off{color:#c7c7cc;}
+  .dl-mid .a{font-size:14px;color:#8e8e93;line-height:1.35;margin-top:2px;white-space:normal;word-break:break-word;}
+  .dl-detail{position:absolute;inset:0;z-index:25;background:#f2f2f7;display:flex;flex-direction:column;overflow:hidden;}
+  .dl-detail[hidden]{display:none;}
+  .dl-dhead{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 6px;}
+  .dl-dbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 28px);}
+  .dl-dtop{text-align:center;padding:6px 0 14px;}
+  .dl-av.big{width:96px;height:96px;font-size:38px;margin:0 auto 10px;}
+  .dl-dname{font-size:27px;font-weight:700;line-height:1.2;word-break:break-word;}
+  .dl-dsub{font-size:16px;color:#8e8e93;margin-top:3px;}
+  .dl-acts{display:flex;justify-content:center;gap:12px;margin:2px 0 16px;}
+  #dlOverlay .dl-act{width:92px;border:none;border-radius:16px;background:#fff;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#0a84ff;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  #dlOverlay .dl-act.off{color:#c7c7cc;}
+  .dl-act .ic svg{width:24px;height:24px;display:block;} .dl-act b{font-size:12px;font-weight:500;}
+  .dl-dcard{background:#fff;border-radius:14px;margin-bottom:14px;overflow:hidden;}
+  .dl-drow{position:relative;padding:11px 16px;display:flex;flex-direction:column;gap:2px;}
+  .dl-drow + .dl-drow::before{content:'';position:absolute;left:16px;right:0;top:0;border-top:.5px solid #d6d6db;}
+  .dl-drow small{font-size:13px;color:#8e8e93;} .dl-drow span{font-size:17px;line-height:1.35;word-break:break-word;} .dl-drow span.due{color:#ff3b30;font-weight:700;}
+  .dl-drow.dl-numrow{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;}
+  .dl-drow.dl-numrow > div{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .dl-empty{padding:60px 28px;text-align:center;color:#8e8e93;font-size:16px;line-height:1.5;}
   /* keypad */
   .dl-num{min-height:64px;display:flex;align-items:flex-end;justify-content:center;padding:0 24px;margin-top:4px;}
-  .dl-num span{font-size:38px;font-weight:300;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%;}
-  .dl-num span.sm{font-size:30px;} .dl-num span.xs{font-size:23px;}
-  .dl-who{min-height:26px;text-align:center;font-size:15px;color:#a1a1a6;padding:2px 24px 0;}
-  .dl-who b{color:#fff;font-weight:600;cursor:pointer;}
-  .dl-pad{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.2vh,18px);padding:8px 0 14px;}
+  .dl-num span{font-size:40px;font-weight:400;white-space:nowrap;overflow:hidden;max-width:100%;}
+  .dl-num span.sm{font-size:31px;} .dl-num span.xs{font-size:24px;}
+  .dl-who{min-height:28px;text-align:center;font-size:16px;color:#8e8e93;padding:2px 24px 0;}
+  .dl-who b{color:#000;font-weight:600;cursor:pointer;} .dl-who .due{color:#ff3b30;font-weight:600;}
+  .dl-pad{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2vh,16px);padding:4px 0 104px;}
   .dl-row{display:flex;gap:clamp(16px,5vw,26px);}
-  .dl-key{width:clamp(66px,20vw,80px);height:clamp(66px,20vw,80px);border-radius:50%;border:none;background:#333336;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;transition:background .08s;padding:0;}
-  .dl-key:active,.dl-key.pr{background:#7d7d82;}
+  .dl-key{width:clamp(64px,19.5vw,78px);height:clamp(64px,19.5vw,78px);border-radius:50%;border:none;background:#e9e9ee;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;transition:background .08s;padding:0;}
+  .dl-key:active{background:#c9c9d0;}
   .dl-key .d{font-size:clamp(28px,8vw,34px);font-weight:400;line-height:1;}
-  .dl-key .l{font-size:10px;font-weight:700;letter-spacing:2px;color:#e5e5ea;margin-top:3px;height:11px;line-height:11px;}
+  .dl-key .l{font-size:10px;font-weight:700;letter-spacing:2px;color:#3c3c43;opacity:.7;margin-top:3px;height:11px;line-height:11px;}
   .dl-key.star .d{font-size:40px;padding-top:12px;} .dl-key.hash .d{font-size:30px;}
-  .dl-key.call{background:#30d158;} .dl-key.call:active{background:#22a847;}
-  .dl-key.call svg{width:34px;height:34px;}
-  .dl-key.ghost{background:none;cursor:default;pointer-events:none;}
-  .dl-key.del{background:none;} .dl-key.del:active{background:none;opacity:.5;} .dl-key.del svg{width:34px;height:34px;}
+  .dl-key.call{background:#34c759;} .dl-key.call:active{background:#2aa84a;} .dl-key.call svg{width:32px;height:32px;}
+  .dl-key.ghost{background:none;pointer-events:none;}
+  .dl-key.del{background:none;} .dl-key.del:active{opacity:.5;} .dl-key.del svg{width:34px;height:34px;}
   .dl-key.del[hidden]{visibility:hidden;display:flex;}
-  /* lists */
-  .dl-search{margin:4px 16px 8px;}
-  .dl-search input{width:100%;background:#1c1c1e;border:none;border-radius:10px;color:#fff;font-size:16px;padding:9px 12px;outline:none;font-family:inherit;}
-  .dl-search input::placeholder{color:#8e8e93;}
-  .dl-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 16px 8px;background:#1c1c1e;border-radius:12px;}
-  .dl-item{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;border-bottom:.5px solid #38383a;}
-  .dl-item:last-child{border-bottom:none;} .dl-item:active{background:#2c2c2e;}
-  .dl-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(#9a9aa0,#6e6e73);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;flex-shrink:0;}
-  .dl-mid{flex:1;min-width:0;}
-  .dl-mid .n{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .dl-mid .s{font-size:13px;color:#8e8e93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;}
-  .dl-mid .s .pd{color:#ff6961;font-weight:600;}
-  .dl-go{width:34px;height:34px;border-radius:50%;background:#30d158;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-  .dl-go svg{width:17px;height:17px;}
-  .dl-empty{padding:34px 20px;text-align:center;color:#8e8e93;font-size:15px;}
-  .dl-clear{background:none;border:none;color:#0a84ff;font-size:17px;padding:6px 4px;cursor:pointer;}
-  /* tab bar */
-  .dl-tabs{display:flex;background:rgba(28,28,30,.96);border-top:.5px solid #38383a;padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 6px);}
-  .dl-tab{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:#8e8e93;font-size:10px;font-weight:500;cursor:pointer;padding:2px 0;}
-  .dl-tab svg{width:25px;height:25px;} .dl-tab.on{color:#0a84ff;}
-  @media (max-height:640px){ .dl-key{width:62px;height:62px;} .dl-key .d{font-size:26px;} .dl-num{min-height:50px;} .dl-num span{font-size:32px;} }
-  @media (min-width:701px){ #dlOverlay{left:50%;right:auto;width:390px;top:5vh;bottom:5vh;transform:translateX(-50%);border-radius:36px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55),0 20px 60px rgba(0,0,0,.6);overflow:hidden;} .dl-top{padding-top:16px;} }
+  /* floating tab bar */
+  .dl-bar{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;gap:12px;z-index:10;}
+  .dl-tabs{flex:1;display:flex;height:64px;border-radius:32px;padding:5px;background:rgba(244,244,247,.9);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:0 4px 24px rgba(0,0,0,.14),inset 0 0 0 .5px rgba(255,255,255,.9);}
+  #dlOverlay .dl-tab{flex:1;border:none;background:none;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;color:#1c1c1e;padding:0;}
+  .dl-tab svg{width:25px;height:25px;} #dlOverlay .dl-tab.on{background:rgba(255,255,255,.95);color:#0a84ff;box-shadow:0 1px 6px rgba(0,0,0,.1);}
+  .dl-sbtn{width:64px;height:64px;border-radius:50%;border:none;background:rgba(244,244,247,.9);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:0 4px 24px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;}
+  .dl-sbtn svg{width:27px;height:27px;}
+  /* number chooser */
+  .dl-sheetbg{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;}
+  .dl-sheet{width:100%;background:#f2f2f7;border-radius:20px 20px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 16px);}
+  .dl-sheet h4{margin:2px 0 10px;text-align:center;font-size:15px;color:#6c6c70;font-weight:600;font-family:inherit;}
+  #dlOverlay .dl-sheet button{display:block;width:100%;background:#fff;border:none;border-radius:14px;font-size:19px;padding:15px;margin-bottom:8px;color:#0a84ff;}
+  #dlOverlay .dl-sheet button.c{color:#000;font-weight:600;margin-top:6px;}
+  @media (max-height:640px){ .dl-key{width:60px;height:60px;} .dl-key .d{font-size:25px;} .dl-num{min-height:48px;} .dl-num span{font-size:32px;} }
+  @media (min-width:701px){ #dlOverlay{left:50%;right:auto;width:400px;top:4vh;bottom:4vh;transform:translateX(-50%);border-radius:38px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5),0 20px 60px rgba(0,0,0,.5);} .dl-head{padding-top:18px;} }
 </style>
 </head>
 <body class="hide-profit">
@@ -10124,36 +10167,40 @@ async function migrateGstTo5PercentOnce(){
 </script>
 
 <script>
-/* ============ iPhone-style Dialer ============
-   Keypad + Recents + Contacts (parties with a saved phone). The green button opens the phone's own
-   call screen through a tel: link — a webpage cannot place a call silently, so iPhone/iPad ask
-   for one confirm tap and then dial. */
+/* ============ iPhone-style Dialer (opened from the upper shortcut bar) ============
+   Calls (recents) · Contacts (every party / doctor / chemist with pending amount) · Keypad.
+   The call button opens the phone's own call prompt through a tel: link — a webpage cannot dial silently. */
 (function(){
   const KEYS = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
-  const ICON_CALL = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>';
-  const ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg>';
-  const T_RECENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-  const T_CONT = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1.5h16V19c0-2.8-3.6-5-8-5z"/></svg>';
-  const T_PAD = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="4.5" r="2"/><circle cx="12" cy="4.5" r="2"/><circle cx="19" cy="4.5" r="2"/><circle cx="5" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="5" cy="17.5" r="2"/><circle cx="12" cy="17.5" r="2"/><circle cx="19" cy="17.5" r="2"/><circle cx="12" cy="22" r="1.6"/></svg>';
+  const I = {
+    call:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>',
+    del:'<svg viewBox="0 0 24 24" fill="none" stroke="#3c3c43" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm.9 5.2v4.9l3.7 2.2-.8 1.3-4.4-2.6V7.2z"/></svg>',
+    person:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12.5a4.6 4.6 0 1 0 0-9.2 4.6 4.6 0 0 0 0 9.2zm0 2.2c-4.5 0-8.2 2.3-8.2 5.2v1.1h16.4v-1.1c0-2.9-3.7-5.2-8.2-5.2z"/></svg>',
+    grid:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="4.5" r="2"/><circle cx="12" cy="4.5" r="2"/><circle cx="19" cy="4.5" r="2"/><circle cx="5" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="5" cy="17.5" r="2"/><circle cx="12" cy="17.5" r="2"/><circle cx="19" cy="17.5" r="2"/><circle cx="12" cy="22" r="1.6"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>',
+    filter:'<svg viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',
+    chat:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.9 3 2.8 6.7 2.8 11.3c0 2 .8 3.8 2.1 5.2L4 21l4.6-1.6c1 .3 2.2.5 3.4.5 5.1 0 9.2-3.7 9.2-8.3S17.100 3 12 3z"/></svg>',
+    out:'<svg viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+    ghost:'<svg viewBox="0 0 56 56"><circle cx="28" cy="21" r="10" fill="#fff"/><ellipse cx="28" cy="48" rx="19" ry="12" fill="#fff"/></svg>'
+  };
   const REC_KEY = (typeof LS_PREFIX!=='undefined' ? LS_PREFIX : 'medibill_') + 'dialerRecents';
+  const FILTERS = [['all','All contacts'],['party','Parties'],['doctor','Doctors'],['chemist','Chemists'],['pending','With pending amount']];
 
-  let ov, number = '', tab = 'keypad', contactsCache = null, holdTimer = null, holdFired = false;
+  let ov, number='', tab=null, contactsCache=null, pairsCache=null, holdTimer=null, holdFired=false, filter='all', searchOpen=false;
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const digitsOf = s => String(s||'').replace(/\D/g,'');
+  const money = n => { const v=Math.round(Number(n)||0); return (v<0?'-':'')+'₹'+Math.abs(v).toLocaleString('en-IN'); };
 
-  function splitNumbers(p){
-    return String(p||'').split(/[,;\/\n]|\s{2,}|\sor\s/i).map(x=>x.trim()).filter(x=>digitsOf(x).length>=5);
-  }
+  function splitNumbers(p){ return String(p||'').split(/[,;\/\n]|\s{2,}|\sor\s/i).map(x=>x.trim()).filter(x=>digitsOf(x).length>=5); }
   function dialString(raw){
-    raw = String(raw||'').trim();
-    const d = digitsOf(raw);
-    if(!d) return '';
+    raw = String(raw||'').trim(); const d = digitsOf(raw); if(!d) return '';
     if(raw.startsWith('+')) return '+'+d;
     if(/^[*#]/.test(raw)) return raw.replace(/[^\d*#+]/g,'');
     const cc = (typeof settings!=='undefined' && settings.whatsappCC ? String(settings.whatsappCC) : '91').replace(/\D/g,'') || '91';
     if(d.length===10) return '+'+cc+d;
     if(d.length===12 && d.startsWith(cc)) return '+'+d;
-    return d;                      // landline with STD code (0161…) or a short number: dial as typed
+    return d;
   }
   function prettyNumber(n){
     const d = n.replace(/[^\d]/g,'');
@@ -10161,114 +10208,132 @@ async function migrateGstTo5PercentOnce(){
     if(n.startsWith('+91') && d.length>=8) return '+91 '+d.slice(2,7)+' '+d.slice(7);
     return n;
   }
+  const last10 = x => digitsOf(x).slice(-10);
 
   function loadRecents(){ try{ return JSON.parse(localStorage.getItem(REC_KEY)||'[]'); }catch(e){ return []; } }
-  function saveRecents(a){ try{ localStorage.setItem(REC_KEY, JSON.stringify(a.slice(0,40))); }catch(e){} }
-  function addRecent(name, phone){
-    const a = loadRecents().filter(r=> digitsOf(r.phone).slice(-10)!==digitsOf(phone).slice(-10));
-    a.unshift({ name:name||'', phone, t:Date.now() });
+  function saveRecents(a){ try{ localStorage.setItem(REC_KEY, JSON.stringify(a.slice(0,50))); }catch(e){} }
+  function addRecent(name, phone, type){
+    const a = loadRecents().filter(r=> last10(r.phone)!==last10(phone));
+    a.unshift({ name:name||'', phone, type:type||'', t:Date.now() });
     saveRecents(a);
   }
 
+  /* ---- every party, doctor and chemist (with or without a phone number), each with its pending amount ---- */
+  function typeLabel(t){ t=String(t||''); return t==='Medical Store' ? 'Chemist' : (t==='Doctor' ? 'Doctor' : 'Party'); }
   function getContacts(){
     if(contactsCache) return contactsCache;
-    const out = [], seen = new Set();
-    const push = (name, phoneRaw, sub, pending)=>{
-      splitNumbers(phoneRaw).forEach(p=>{
-        const k = name.toLowerCase()+'|'+digitsOf(p).slice(-10);
-        if(seen.has(k)) return; seen.add(k);
-        out.push({ name, phone:p, sub, pending });
-      });
+    const map = new Map();
+    const add = (name, phoneRaw, type, city, extra)=>{
+      name = String(name||'').trim(); if(!name) return;
+      const k = name.toLowerCase();
+      let c = map.get(k);
+      if(!c){ c = { name, type, city:city||'', nums:[] }; map.set(k,c); }
+      else { if(type==='Doctor') c.type='Doctor'; if(!c.city && city) c.city=city; }
+      if(extra) Object.keys(extra).forEach(x=>{ if(extra[x] && !c[x]) c[x] = extra[x]; });
+      splitNumbers(phoneRaw).forEach(n=>{ if(!c.nums.some(x=>last10(x)===last10(n))) c.nums.push(n); });
     };
     try{ getAllPartyRows().forEach(r=>{
-      const ph = (typeof getPartyPhoneAny==='function' && getPartyPhoneAny(r.name)) || r.phone;
-      if(ph) push(r.name.trim(), ph, [r.type, r.city].filter(Boolean).join(' · '), r.pending);
+      let ph = r.phone; try{ ph = getPartyPhoneAny(r.name) || r.phone; }catch(e){}
+      add(r.name, ph, typeLabel(r.type), r.city, { address:r.address, location:r.location, dlA:r.dlA, dlB:r.dlB, gstNo:r.gstNo, underInv:r.underInv });
     }); }catch(e){}
-    try{ drList.forEach(d=>{ if(d && d.name && d.phone) push(String(d.name).trim(), d.phone, [d.type, d.city].filter(Boolean).join(' · '), 0); }); }catch(e){}
+    try{ drList.forEach(d=>{ if(d) add(d.name, d.phone, 'Doctor', d.city, { location:d.location, dob:d.dob, dom:d.dom }); }); }catch(e){}
+    const out = [...map.values()];
+    out.forEach(c=>{
+      let t = {}; try{ t = computePartyTotals(c.name) || {}; }catch(e){}
+      c.pending = Number(t.pending)||0; c.billed = Number(t.totalBilled)||0; c.received = Number(t.totalReceived)||0; c.returned = Number(t.totalReturned)||0;
+      const parts = [];
+      [c.address, c.location, c.city].forEach(v=>{ v = String(v||'').trim(); if(v && !parts.some(x=>x.toLowerCase()===v.toLowerCase())) parts.push(v); });
+      c.fullAddr = parts.join(', ');
+    });
     out.sort((a,b)=> a.name.localeCompare(b.name));
-    return contactsCache = out;
+    contactsCache = out;
+    pairsCache = [];
+    out.forEach(c=> c.nums.forEach(n=> pairsCache.push({ c, num:n })));
+    return out;
   }
+  function getPairs(){ getContacts(); return pairsCache; }
+
+  function initials(name){
+    const w = String(name).replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);
+    if(!w.length) return '#';
+    return (w[0][0] + (w[1] ? w[1][0] : '')).toUpperCase();
+  }
+  function avatar(name){ return name ? `<div class="dl-av">${esc(initials(name))}</div>` : `<div class="dl-av">${I.ghost}</div>`; }
 
   function build(){
     if(ov) return;
     ov = document.createElement('div');
     ov.id = 'dlOverlay';
+    const keyHtml = k => { const cls = k[0]==='*'?' star':(k[0]==='#'?' hash':''); return `<button class="dl-key${cls}" data-k="${k[0]}"><span class="d">${k[0]}</span><span class="l">${k[1]}</span></button>`; };
     ov.innerHTML = `
-      <div class="dl-top"><span class="dl-ttl" id="dlTitle">Keypad</span><span><button id="dlClearRec" class="dl-clear" style="display:none;margin-right:10px;">Clear</button><button id="dlClose">Close</button></span></div>
-      <div class="dl-pane" id="dlPaneRecents">
-        <div class="dl-list" id="dlRecList"></div>
+      <div class="dl-head">
+        <button class="dl-pill" id="dlClose">Close</button>
+        <div class="dl-title" id="dlTitle">Calls</div>
+        <button class="dl-round" id="dlMenuBtn" aria-label="Filter">${I.filter}</button>
+        <div class="dl-menu" id="dlMenu" hidden></div>
       </div>
-      <div class="dl-pane" id="dlPaneContacts">
-        <div class="dl-search"><input id="dlSearch" type="search" placeholder="Search party or number" autocomplete="off"></div>
-        <div class="dl-list" id="dlConList"></div>
-      </div>
+      <div class="dl-searchbar" id="dlSearchBar" hidden><input id="dlSearch" type="search" placeholder="Search name, number or type" autocomplete="off"><button id="dlSearchX">Cancel</button></div>
+      <div class="dl-pane" id="dlPaneRecents"><div class="dl-list" id="dlRecList"></div></div>
+      <div class="dl-pane" id="dlPaneContacts"><div class="dl-list" id="dlConList"></div></div>
       <div class="dl-pane on" id="dlPaneKeypad">
         <div class="dl-num"><span id="dlNum"></span></div>
         <div class="dl-who" id="dlWho"></div>
         <div class="dl-pad">
           ${[0,1,2,3,4].map(r=>`<div class="dl-row">${
-            r<4 ? KEYS.slice(r*3,r*3+3).map(k=>keyHtml(k)).join('')
-                : `<button class="dl-key ghost" tabindex="-1"></button><button class="dl-key call" id="dlCall" aria-label="Call">${ICON_CALL}</button><button class="dl-key del" id="dlDel" aria-label="Delete" hidden>${ICON_DEL}</button>`
+            r<4 ? KEYS.slice(r*3,r*3+3).map(keyHtml).join('')
+                : `<button class="dl-key ghost" tabindex="-1"></button><button class="dl-key call" id="dlCall" aria-label="Call">${I.call}</button><button class="dl-key del" id="dlDel" aria-label="Delete" hidden>${I.del}</button>`
           }</div>`).join('')}
         </div>
       </div>
-      <div class="dl-tabs">
-        <button class="dl-tab" data-t="recents">${T_RECENT}<span>Recents</span></button>
-        <button class="dl-tab" data-t="contacts">${T_CONT}<span>Contacts</span></button>
-        <button class="dl-tab on" data-t="keypad">${T_PAD}<span>Keypad</span></button>
+      <div class="dl-detail" id="dlDetail" hidden></div>
+      <div class="dl-bar">
+        <div class="dl-tabs">
+          <button class="dl-tab" data-t="recents">${I.clock}<span>Calls</span></button>
+          <button class="dl-tab" data-t="contacts">${I.person}<span>Contacts</span></button>
+          <button class="dl-tab" data-t="keypad">${I.grid}<span>Keypad</span></button>
+        </div>
+        <button class="dl-sbtn" id="dlSearchBtn" aria-label="Search">${I.search}</button>
       </div>`;
     document.body.appendChild(ov);
+    const $ = id => ov.querySelector(id);
 
-    function keyHtml(k){
-      const cls = k[0]==='*'?' star':(k[0]==='#'?' hash':'');
-      return `<button class="dl-key${cls}" data-k="${k[0]}"><span class="d">${k[0]}</span><span class="l">${k[1]==='+'?'+':k[1]}</span></button>`;
-    }
-
-    ov.querySelector('#dlClose').addEventListener('click', closeDialer);
+    $('#dlClose').addEventListener('click', closeDialer);
     ov.querySelectorAll('.dl-tab').forEach(b=> b.addEventListener('click', ()=> setTab(b.dataset.t)));
-    ov.querySelector('#dlSearch').addEventListener('input', renderContacts);
-    ov.querySelector('#dlClearRec').addEventListener('click', ()=>{ saveRecents([]); renderRecents(); });
+    $('#dlSearch').addEventListener('input', renderContacts);
+    $('#dlSearchX').addEventListener('click', ()=> setSearch(false));
+    $('#dlSearchBtn').addEventListener('click', ()=>{ if(tab!=='contacts') setTab('contacts'); setSearch(true); });
+    $('#dlMenuBtn').addEventListener('click', e=>{ e.stopPropagation(); toggleMenu(); });
+    ov.addEventListener('click', e=>{ if(!e.target.closest('#dlMenu') && !e.target.closest('#dlMenuBtn')) $('#dlMenu').hidden = true; });
 
     ov.querySelectorAll('.dl-key[data-k]').forEach(b=>{
       const k = b.dataset.k;
-      const down = e=>{
-        e.preventDefault(); holdFired = false;
-        if(k==='0'){ holdTimer = setTimeout(()=>{ holdFired = true; press('+'); }, 480); }
-      };
-      const up = e=>{
-        e.preventDefault(); clearTimeout(holdTimer);
-        if(k==='0' && holdFired) return;
-        press(k);
-      };
-      b.addEventListener('pointerdown', down);
-      b.addEventListener('pointerup', up);
+      b.addEventListener('pointerdown', e=>{ e.preventDefault(); holdFired=false; if(k==='0') holdTimer = setTimeout(()=>{ holdFired=true; press('+'); }, 480); });
+      b.addEventListener('pointerup', e=>{ e.preventDefault(); clearTimeout(holdTimer); if(k==='0' && holdFired) return; press(k); });
       b.addEventListener('pointerleave', ()=> clearTimeout(holdTimer));
       b.addEventListener('contextmenu', e=> e.preventDefault());
     });
-    const del = ov.querySelector('#dlDel');
-    let delTimer = null;
-    del.addEventListener('pointerdown', e=>{ e.preventDefault(); backspace(); delTimer = setTimeout(function rep(){ if(!number){ return; } backspace(); delTimer = setTimeout(rep, 70); }, 450); });
+    const del = $('#dlDel'); let delTimer=null;
+    del.addEventListener('pointerdown', e=>{ e.preventDefault(); backspace(); delTimer = setTimeout(function rep(){ if(!number) return; backspace(); delTimer = setTimeout(rep, 70); }, 450); });
     ['pointerup','pointerleave','pointercancel'].forEach(ev=> del.addEventListener(ev, ()=> clearTimeout(delTimer)));
-    ov.querySelector('#dlCall').addEventListener('click', ()=> placeCall(number, matchFor(number) ? matchFor(number).name : ''));
+    $('#dlCall').addEventListener('click', ()=>{ const m = matchFor(number); placeCall(number, m ? m.c.name : '', m ? m.c.type : ''); });
 
     document.addEventListener('keydown', e=>{
       if(!ov.classList.contains('open')) return;
-      if(e.key==='Escape'){ closeDialer(); return; }
+      if(e.key==='Escape'){ if(!$('#dlMenu').hidden){ $('#dlMenu').hidden=true; } else if(!$('#dlDetail').hidden){ closeDetail(); } else if(searchOpen){ setSearch(false); } else closeDialer(); return; }
       if(tab!=='keypad' || (e.target && e.target.tagName==='INPUT')) return;
       if(/^[0-9*#+]$/.test(e.key)){ press(e.key); e.preventDefault(); }
       else if(e.key==='Backspace'){ backspace(); e.preventDefault(); }
-      else if(e.key==='Enter'){ placeCall(number, matchFor(number) ? matchFor(number).name : ''); e.preventDefault(); }
+      else if(e.key==='Enter'){ $('#dlCall').click(); e.preventDefault(); }
     });
     document.addEventListener('paste', e=>{
       if(!ov.classList.contains('open') || tab!=='keypad') return;
-      const t = (e.clipboardData && e.clipboardData.getData('text')) || '';
-      const c = t.replace(/[^\d+*#]/g,'');
+      const c = (((e.clipboardData && e.clipboardData.getData('text')) || '')).replace(/[^\d+*#]/g,'');
       if(c){ number = c.slice(0,24); renderKeypad(); e.preventDefault(); }
     });
   }
 
   function press(k){
-    if(k==='+' && number.length) return;         // '+' is only valid as the first character
+    if(k==='+' && number.length) return;
     if(number.length>=24) return;
     number += k; renderKeypad();
     if(navigator.vibrate) try{ navigator.vibrate(8); }catch(e){}
@@ -10278,10 +10343,9 @@ async function migrateGstTo5PercentOnce(){
   function matchFor(n){
     const q = digitsOf(n);
     if(q.length<3) return null;
-    const list = getContacts();
-    const hit = list.find(c=> digitsOf(c.phone).slice(-10).startsWith(q.replace(/^91(?=\d{10}$)/,'')) ) ||
-                list.find(c=> digitsOf(c.phone).includes(q));
-    return hit || null;
+    const q10 = q.replace(/^91(?=\d{10}$)/,'');
+    const pairs = getPairs();
+    return pairs.find(x=> last10(x.num).startsWith(q10)) || pairs.find(x=> digitsOf(x.num).includes(q)) || null;
   }
   function renderKeypad(){
     const numEl = ov.querySelector('#dlNum');
@@ -10292,16 +10356,15 @@ async function migrateGstTo5PercentOnce(){
     const who = ov.querySelector('#dlWho');
     const m = matchFor(number);
     if(m){
-      const more = getContacts().filter(c=> c!==m && digitsOf(c.phone).includes(digitsOf(number))).length;
-      who.innerHTML = `<b data-fill="1">${esc(m.name)}</b>${more? ' <span style="color:#8e8e93">and '+more+' more</span>':''}${m.pending>0?` · <span style="color:#ff6961">Pending ${esc(fmt(m.pending))}</span>`:''}`;
-      who.querySelector('[data-fill]').onclick = ()=>{ number = dialString(m.phone).replace(/^\+91(?=\d{10}$)/,''); renderKeypad(); };
+      const more = getPairs().filter(x=> x!==m && x.c!==m.c && digitsOf(x.num).includes(digitsOf(number))).length;
+      who.innerHTML = `<b data-fill="1">${esc(m.c.name)}</b>${more?` <span>and ${more} more</span>`:''}${m.c.pending>0?` · <span class="due">Pending ${esc(money(m.c.pending))}</span>`:''}`;
+      who.querySelector('[data-fill]').onclick = ()=>{ number = dialString(m.num).replace(/^\+91(?=\d{10}$)/,''); renderKeypad(); };
     } else who.innerHTML = '&nbsp;';
   }
 
   function ago(t){
     const d = new Date(t), now = new Date();
-    const hm = d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
-    if(d.toDateString()===now.toDateString()) return hm;
+    if(d.toDateString()===now.toDateString()) return d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).toUpperCase();
     const y = new Date(now); y.setDate(now.getDate()-1);
     if(d.toDateString()===y.toDateString()) return 'Yesterday';
     return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
@@ -10309,83 +10372,166 @@ async function migrateGstTo5PercentOnce(){
   function renderRecents(){
     const a = loadRecents();
     const box = ov.querySelector('#dlRecList');
-    ov.querySelector('#dlClearRec').style.display = (tab==='recents' && a.length) ? '' : 'none';
-    if(!a.length){ box.innerHTML = '<div class="dl-empty">No recent calls yet.<br>Calls you start from here show up here.</div>'; return; }
+    if(!a.length){ box.innerHTML = '<div class="dl-empty">No recent calls yet.<br>Calls you start from here show up in this list.</div>'; return; }
     box.innerHTML = a.map((r,i)=>`<div class="dl-item" data-i="${i}">
-        <div class="dl-mid"><div class="n">${esc(r.name || prettyNumber(r.phone))}</div><div class="s">${r.name? esc(r.phone)+' · ' : ''}${esc(ago(r.t))}</div></div>
-        <div class="dl-go">${ICON_CALL}</div></div>`).join('');
-    box.querySelectorAll('.dl-item').forEach(el=> el.addEventListener('click', ()=>{ const r = a[Number(el.dataset.i)]; placeCall(r.phone, r.name); }));
+        ${avatar(r.name)}
+        <div class="dl-mid"><div class="n">${esc(r.name || prettyNumber(r.phone))}</div><div class="s">${I.out}<span>${esc(r.type || (r.name ? 'phone' : 'India'))}</span></div></div>
+        <div class="dl-right"><span class="dl-time">${esc(ago(r.t))}</span><button class="dl-go" aria-label="Call">${I.call}</button></div></div>`).join('');
+    box.querySelectorAll('.dl-item').forEach(el=> el.addEventListener('click', ()=>{ const r = a[Number(el.dataset.i)]; placeCall(r.phone, r.name, r.type); }));
   }
   function renderContacts(){
     const q = (ov.querySelector('#dlSearch').value||'').trim().toLowerCase();
     const qd = digitsOf(q);
-    const list = getContacts().filter(c=> !q || c.name.toLowerCase().includes(q) || (qd && digitsOf(c.phone).includes(qd)) || (c.sub||'').toLowerCase().includes(q));
+    let list = getContacts().filter(c=>{
+      if(filter==='party' && c.type!=='Party') return false;
+      if(filter==='doctor' && c.type!=='Doctor') return false;
+      if(filter==='chemist' && c.type!=='Chemist') return false;
+      if(filter==='pending' && !(c.pending>0)) return false;
+      if(!q) return true;
+      return c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q) || (c.city||'').toLowerCase().includes(q) || (qd && c.nums.some(n=>digitsOf(n).includes(qd)));
+    });
+    if(filter==='pending') list = list.slice().sort((a,b)=> b.pending-a.pending);
     const box = ov.querySelector('#dlConList');
-    if(!list.length){ box.innerHTML = '<div class="dl-empty">'+(getContacts().length?'No match.':'No party has a phone number saved yet.')+'</div>'; return; }
-    box.innerHTML = list.map((c,i)=>`<div class="dl-item" data-i="${i}">
-        <div class="dl-av">${esc(c.name.trim().charAt(0).toUpperCase())}</div>
-        <div class="dl-mid"><div class="n">${esc(c.name)}</div><div class="s">${esc(c.phone)}${c.sub?' · '+esc(c.sub):''}${c.pending>0?` · <span class="pd">Pending ${esc(fmt(c.pending))}</span>`:''}</div></div>
-        <div class="dl-go">${ICON_CALL}</div></div>`).join('');
-    box.querySelectorAll('.dl-item').forEach(el=> el.addEventListener('click', ()=>{ const c = list[Number(el.dataset.i)]; placeCall(c.phone, c.name); }));
+    if(!list.length){ box.innerHTML = '<div class="dl-empty">'+(getContacts().length?'No contacts match.':'No parties, doctors or chemists yet.')+'</div>'; return; }
+    let html = '', lastSec = '';
+    list.forEach((c,i)=>{
+      if(filter!=='pending'){
+        const sec = /[A-Za-z]/.test(c.name[0]) ? c.name[0].toUpperCase() : '#';
+        if(sec!==lastSec){ html += `<div class="dl-sec">${sec}</div>`; lastSec = sec; }
+      }
+      const has = c.nums.length>0;
+      html += `<div class="dl-item" data-i="${i}">
+        ${avatar(c.name)}
+        <div class="dl-mid"><div class="n">${esc(c.name)}</div><div class="s"><span>${esc(c.type)} · ${has ? esc(c.nums.length>1 ? c.nums.length+' numbers' : prettyNumber(c.nums[0])) : 'No number'}</span></div>${c.fullAddr?`<div class="a">${esc(c.fullAddr)}</div>`:''}</div>
+        <div class="dl-right"><div class="dl-pend${c.pending>0?' due':''}"><small>Pending</small><b>${esc(money(c.pending>0?c.pending:0))}</b></div>
+        <button class="dl-go${has?'':' off'}" aria-label="Call">${I.call}</button></div></div>`;
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('.dl-item').forEach(el=>{
+      const c = list[Number(el.dataset.i)];
+      el.addEventListener('click', ()=> openDetail(c));                                  // row → contact card
+      el.querySelector('.dl-go').addEventListener('click', e=>{ e.stopPropagation(); chooseNumber(c); });   // phone logo → dial only
+    });
+  }
+
+  /* ---- contact card: every detail saved for the party / doctor / chemist ---- */
+  function fmtDate(d){ const x = new Date(d); return isNaN(x) ? String(d) : x.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}); }
+  function openDetail(c){
+    const box = ov.querySelector('#dlDetail');
+    const row = (label, val, cls)=> val ? `<div class="dl-drow"><small>${esc(label)}</small><span class="${cls||''}">${esc(val)}</span></div>` : '';
+    const card = (inner)=> inner.trim() ? `<div class="dl-dcard">${inner}</div>` : '';
+    const nums = c.nums.map((n,i)=>`<div class="dl-drow dl-numrow"><div><small>${i? 'phone '+(i+1) : 'phone'}</small><span>${esc(prettyNumber(n))}</span></div><button class="dl-go" data-n="${i}" aria-label="Call ${esc(n)}">${I.call}</button></div>`).join('');
+    const loc = [c.location, c.city].filter(Boolean).join(', ');
+    box.innerHTML = `
+      <div class="dl-dhead"><button class="dl-pill" id="dlBack">‹ Contacts</button></div>
+      <div class="dl-dbody">
+        <div class="dl-dtop">${c.name ? `<div class="dl-av big">${esc(initials(c.name))}</div>` : ''}<div class="dl-dname">${esc(c.name)}</div><div class="dl-dsub">${esc(c.type)}${loc?' · '+esc(loc):''}</div></div>
+        <div class="dl-acts">
+          <button class="dl-act${c.nums.length?'':' off'}" id="dlActCall"><span class="ic">${I.call}</span><b>call</b></button>
+          <button class="dl-act${c.nums.length?'':' off'}" id="dlActWa"><span class="ic">${I.chat}</span><b>whatsapp</b></button>
+        </div>
+        ${card(nums || row('phone','No number saved'))}
+        ${card(row('address', c.fullAddr))}
+        ${card(row('total billed', money(c.billed)) + (c.returned? row('returned', money(c.returned)) : '') + row('received', money(c.received)) + row('pending', money(c.pending), c.pending>0?'due':''))}
+        ${card(row('DL no. A', c.dlA) + row('DL no. B', c.dlB) + row('GST no.', c.gstNo))}
+        ${card(row('birthday', c.dob ? fmtDate(c.dob) : '') + row('anniversary', c.dom ? fmtDate(c.dom) : ''))}
+        ${c.underInv ? card(row('investment','Under investment')) : ''}
+      </div>`;
+    box.hidden = false; box.scrollTop = 0;
+    box.querySelector('#dlBack').addEventListener('click', closeDetail);
+    box.querySelector('#dlActCall').addEventListener('click', ()=> chooseNumber(c));
+    box.querySelector('#dlActWa').addEventListener('click', ()=>{
+      chooseNumber(c, n=>{ let d = digitsOf(dialString(n)); if(d) window.open('https://wa.me/'+d, '_blank'); });
+    });
+    box.querySelectorAll('.dl-numrow .dl-go').forEach(b=> b.addEventListener('click', ()=> placeCall(c.nums[Number(b.dataset.n)], c.name, c.type)));
+  }
+  function closeDetail(){ const b = ov && ov.querySelector('#dlDetail'); if(b) b.hidden = true; }
+
+  function chooseNumber(c, cb){
+    cb = cb || (n=> placeCall(n, c.name, c.type));
+    if(!c.nums.length){ if(typeof toast==='function') toast('No phone number saved for '+c.name); return; }
+    if(c.nums.length===1){ cb(c.nums[0]); return; }
+    const bg = document.createElement('div'); bg.className = 'dl-sheetbg';
+    bg.innerHTML = `<div class="dl-sheet"><h4>${esc(c.name)}</h4>${c.nums.map((n,i)=>`<button data-i="${i}">${esc(prettyNumber(n))}</button>`).join('')}<button class="c">Cancel</button></div>`;
+    ov.appendChild(bg);
+    bg.addEventListener('click', e=>{
+      const b = e.target.closest('button');
+      if(b && b.dataset.i!==undefined){ const n = c.nums[Number(b.dataset.i)]; bg.remove(); cb(n); }
+      else if(!e.target.closest('.dl-sheet') || (b && b.classList.contains('c'))) bg.remove();
+    });
+  }
+
+  function setSearch(on){
+    searchOpen = on;
+    const bar = ov.querySelector('#dlSearchBar'), inp = ov.querySelector('#dlSearch');
+    bar.hidden = !on;
+    if(on){ setTimeout(()=>inp.focus(), 30); } else { inp.value = ''; inp.blur(); renderContacts(); }
+  }
+  function toggleMenu(){
+    const m = ov.querySelector('#dlMenu');
+    if(!m.hidden){ m.hidden = true; return; }
+    if(tab==='contacts'){
+      m.innerHTML = FILTERS.map(f=>`<button data-f="${f[0]}"><span>${f[1]}</span><span class="ck">${filter===f[0]?'✓':''}</span></button>`).join('');
+    } else {
+      m.innerHTML = `<button data-f="__clear"><span class="red">Clear all recents</span></button>`;
+    }
+    m.hidden = false;
+    m.querySelectorAll('button').forEach(b=> b.addEventListener('click', e=>{
+      e.stopPropagation(); m.hidden = true;
+      if(b.dataset.f==='__clear'){ saveRecents([]); renderRecents(); }
+      else { filter = b.dataset.f; renderContacts(); }
+    }));
   }
 
   function setTab(t){
-    tab = t;
+    tab = t; closeDetail();
     ov.querySelectorAll('.dl-tab').forEach(b=> b.classList.toggle('on', b.dataset.t===t));
     ov.querySelector('#dlPaneRecents').classList.toggle('on', t==='recents');
     ov.querySelector('#dlPaneContacts').classList.toggle('on', t==='contacts');
     ov.querySelector('#dlPaneKeypad').classList.toggle('on', t==='keypad');
-    ov.querySelector('#dlTitle').textContent = t==='recents' ? 'Recents' : t==='contacts' ? 'Contacts' : 'Keypad';
-    if(t==='recents') renderRecents(); else ov.querySelector('#dlClearRec').style.display = 'none';
+    ov.querySelector('#dlTitle').textContent = t==='recents' ? 'Calls' : t==='contacts' ? 'Contacts' : '';
+    ov.querySelector('#dlMenuBtn').hidden = (t==='keypad');
+    ov.querySelector('#dlMenu').hidden = true;
+    if(t!=='contacts' && searchOpen){ searchOpen = false; ov.querySelector('#dlSearchBar').hidden = true; ov.querySelector('#dlSearch').value=''; }
+    if(t==='recents') renderRecents();
     if(t==='contacts') renderContacts();
     if(t==='keypad') renderKeypad();
   }
 
-  function placeCall(phone, name){
+  function placeCall(phone, name, type){
     const dial = dialString(phone);
     if(!digitsOf(dial)){ if(typeof toast==='function') toast('Enter a number first'); return; }
-    addRecent(name, dial);
+    addRecent(name, dial, type);
     window.location.href = 'tel:' + dial;
   }
 
-  /* Public API */
   window.openDialer = function(phone, name){
     build();
-    contactsCache = null;                       // pick up any phone numbers edited since last time
+    contactsCache = null; pairsCache = null;     // pick up numbers / amounts changed since last time
     number = '';
-    const nums = splitNumbers(phone);
     document.body.classList.add('dl-open');
     ov.classList.add('open');
     const tb = document.getElementById('btnTopDialer'); if(tb) tb.classList.add('active');
-    if(nums.length>1 && name){                  // party has several numbers: let the user choose
-      ov.querySelector('#dlSearch').value = name;
-      setTab('contacts');
-    } else if(nums.length===1){
-      number = dialString(nums[0]).replace(/^\+91(?=\d{10}$)/,'');
-      setTab('keypad');
-    } else {
-      ov.querySelector('#dlSearch').value = '';
-      setTab(phone===undefined ? 'keypad' : 'contacts');
-    }
+    const nums = splitNumbers(phone);
+    if(nums.length===1){ number = dialString(nums[0]).replace(/^\+91(?=\d{10}$)/,''); setTab('keypad'); }
+    else setTab(tab || (loadRecents().length ? 'recents' : 'contacts'));
   };
   window.closeDialer = function(){
     if(!ov) return;
+    closeDetail();
     ov.classList.remove('open');
-    const tb = document.getElementById('btnTopDialer'); if(tb) tb.classList.remove('active');
     document.body.classList.remove('dl-open');
+    const tb = document.getElementById('btnTopDialer'); if(tb) tb.classList.remove('active');
   };
   window.dialerFromName = function(name){
-    let p = '';
-    try{ p = getPartyPhoneAny(name); }catch(e){}
+    let p = ''; try{ p = getPartyPhoneAny(name); }catch(e){}
     if(!p){ if(typeof toast==='function') toast('No phone number saved for this party'); return; }
     openDialer(p, name);
   };
 
   /* Opened only from the upper shortcut bar */
   const topBtn = document.getElementById('btnTopDialer');
-  if(topBtn) topBtn.addEventListener('click', ()=>{
-    if(ov && ov.classList.contains('open')) closeDialer(); else openDialer();
-  });
+  if(topBtn) topBtn.addEventListener('click', ()=>{ if(ov && ov.classList.contains('open')) closeDialer(); else openDialer(); });
 })();
 </script>
 </body>
