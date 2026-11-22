@@ -1013,6 +1013,61 @@
   .inv-tabs button{border:none;box-shadow:none;background:transparent;padding:7px 16px;font-size:12.5px;font-weight:600;color:var(--muted);}
   .inv-tabs button.active{background:#fff;color:var(--primary-dark);box-shadow:0 2px 8px rgba(15,107,92,.18);}
 </style>
+
+<style id="dialerStyle">
+  body.dl-open{overflow:hidden;}
+  #btnTopDialer.active{background:rgba(255,255,255,.22);}
+  body.dl-open .toast{z-index:4000;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);}
+  #dlOverlay{position:fixed;inset:0;z-index:3000;display:none;background:#000;color:#fff;flex-direction:column;
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+  #dlOverlay.open{display:flex;}
+  #dlOverlay button{font-family:inherit;color:inherit;}
+  .dl-top{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 6px;min-height:48px;}
+  .dl-top .dl-ttl{font-size:17px;font-weight:600;}
+  .dl-top button{background:none;border:none;color:#0a84ff;font-size:17px;padding:6px 4px;cursor:pointer;}
+  .dl-pane{flex:1;min-height:0;display:none;flex-direction:column;}
+  .dl-pane.on{display:flex;}
+  /* keypad */
+  .dl-num{min-height:64px;display:flex;align-items:flex-end;justify-content:center;padding:0 24px;margin-top:4px;}
+  .dl-num span{font-size:38px;font-weight:300;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%;}
+  .dl-num span.sm{font-size:30px;} .dl-num span.xs{font-size:23px;}
+  .dl-who{min-height:26px;text-align:center;font-size:15px;color:#a1a1a6;padding:2px 24px 0;}
+  .dl-who b{color:#fff;font-weight:600;cursor:pointer;}
+  .dl-pad{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.2vh,18px);padding:8px 0 14px;}
+  .dl-row{display:flex;gap:clamp(16px,5vw,26px);}
+  .dl-key{width:clamp(66px,20vw,80px);height:clamp(66px,20vw,80px);border-radius:50%;border:none;background:#333336;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;transition:background .08s;padding:0;}
+  .dl-key:active,.dl-key.pr{background:#7d7d82;}
+  .dl-key .d{font-size:clamp(28px,8vw,34px);font-weight:400;line-height:1;}
+  .dl-key .l{font-size:10px;font-weight:700;letter-spacing:2px;color:#e5e5ea;margin-top:3px;height:11px;line-height:11px;}
+  .dl-key.star .d{font-size:40px;padding-top:12px;} .dl-key.hash .d{font-size:30px;}
+  .dl-key.call{background:#30d158;} .dl-key.call:active{background:#22a847;}
+  .dl-key.call svg{width:34px;height:34px;}
+  .dl-key.ghost{background:none;cursor:default;pointer-events:none;}
+  .dl-key.del{background:none;} .dl-key.del:active{background:none;opacity:.5;} .dl-key.del svg{width:34px;height:34px;}
+  .dl-key.del[hidden]{visibility:hidden;display:flex;}
+  /* lists */
+  .dl-search{margin:4px 16px 8px;}
+  .dl-search input{width:100%;background:#1c1c1e;border:none;border-radius:10px;color:#fff;font-size:16px;padding:9px 12px;outline:none;font-family:inherit;}
+  .dl-search input::placeholder{color:#8e8e93;}
+  .dl-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 16px 8px;background:#1c1c1e;border-radius:12px;}
+  .dl-item{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;border-bottom:.5px solid #38383a;}
+  .dl-item:last-child{border-bottom:none;} .dl-item:active{background:#2c2c2e;}
+  .dl-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(#9a9aa0,#6e6e73);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;flex-shrink:0;}
+  .dl-mid{flex:1;min-width:0;}
+  .dl-mid .n{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dl-mid .s{font-size:13px;color:#8e8e93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;}
+  .dl-mid .s .pd{color:#ff6961;font-weight:600;}
+  .dl-go{width:34px;height:34px;border-radius:50%;background:#30d158;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .dl-go svg{width:17px;height:17px;}
+  .dl-empty{padding:34px 20px;text-align:center;color:#8e8e93;font-size:15px;}
+  .dl-clear{background:none;border:none;color:#0a84ff;font-size:17px;padding:6px 4px;cursor:pointer;}
+  /* tab bar */
+  .dl-tabs{display:flex;background:rgba(28,28,30,.96);border-top:.5px solid #38383a;padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 6px);}
+  .dl-tab{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:#8e8e93;font-size:10px;font-weight:500;cursor:pointer;padding:2px 0;}
+  .dl-tab svg{width:25px;height:25px;} .dl-tab.on{color:#0a84ff;}
+  @media (max-height:640px){ .dl-key{width:62px;height:62px;} .dl-key .d{font-size:26px;} .dl-num{min-height:50px;} .dl-num span{font-size:32px;} }
+  @media (min-width:701px){ #dlOverlay{left:50%;right:auto;width:390px;top:5vh;bottom:5vh;transform:translateX(-50%);border-radius:36px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55),0 20px 60px rgba(0,0,0,.6);overflow:hidden;} .dl-top{padding-top:16px;} }
+</style>
 </head>
 <body class="hide-profit">
 <div id="pinOverlay">
@@ -1083,6 +1138,7 @@
       <button type="button" class="topbar-shortcut-btn" id="btnTopLedger" title="Bill Ledger" aria-label="Bill Ledger"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M9 4v16"/><path d="M13 8h2M13 12h2"/></svg><span class="tb-lbl">Ledger</span></button>
       <button type="button" class="topbar-shortcut-btn" id="btnTopReminder" title="Reminder" aria-label="Reminder"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2"/><path d="M7 4L4.25 6M17 4l2.75 2"/></svg><span class="tb-lbl">Reminder</span></button>
       <button type="button" class="topbar-shortcut-btn" id="btnTopStock" title="Stock" aria-label="Stock"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l8-8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1-7-7"/><path d="M8.5 8.5l7 7"/></svg><span class="tb-lbl">Stock</span></button>
+      <button type="button" class="topbar-shortcut-btn" id="btnTopDialer" title="Phone Dialer" aria-label="Phone Dialer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span class="tb-lbl">Dialer</span></button>
     </div>
   </div>
 
@@ -7478,6 +7534,13 @@ window.drMonthWhatsApp = function(name, ym){
   sendWhatsAppMessage(phone, msg);
 };
 
+/* Doctors who have a Dr Investment entry (their monthly margin is counted in Sale → Calendar).
+   This helper went missing when Doctor Margin was merged into Dr Investment, which broke the Sale screen. */
+function dmDoctorNames(){
+  const seen = {};
+  (investments||[]).forEach(i=>{ const k = invKey(i.doctor); if(k && !seen[k]) seen[k] = String(i.doctor||'').trim(); });
+  return Object.keys(seen).map(k=>seen[k]);
+}
 /* Doctor Margin now lives inside Dr Investment → open a doctor → "Monthly margin" tab */
 function renderDrMargin(){ renderInvestments(); }
 
@@ -10057,6 +10120,272 @@ async function migrateGstTo5PercentOnce(){
   initSync();
   setTimeout(()=>{ if(!gateShown) syncPopupReady = true; }, 4000);
   initPinLock();
+})();
+</script>
+
+<script>
+/* ============ iPhone-style Dialer ============
+   Keypad + Recents + Contacts (parties with a saved phone). The green button opens the phone's own
+   call screen through a tel: link — a webpage cannot place a call silently, so iPhone/iPad ask
+   for one confirm tap and then dial. */
+(function(){
+  const KEYS = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
+  const ICON_CALL = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>';
+  const ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg>';
+  const T_RECENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  const T_CONT = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1.5h16V19c0-2.8-3.6-5-8-5z"/></svg>';
+  const T_PAD = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="4.5" r="2"/><circle cx="12" cy="4.5" r="2"/><circle cx="19" cy="4.5" r="2"/><circle cx="5" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="5" cy="17.5" r="2"/><circle cx="12" cy="17.5" r="2"/><circle cx="19" cy="17.5" r="2"/><circle cx="12" cy="22" r="1.6"/></svg>';
+  const REC_KEY = (typeof LS_PREFIX!=='undefined' ? LS_PREFIX : 'medibill_') + 'dialerRecents';
+
+  let ov, number = '', tab = 'keypad', contactsCache = null, holdTimer = null, holdFired = false;
+  const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const digitsOf = s => String(s||'').replace(/\D/g,'');
+
+  function splitNumbers(p){
+    return String(p||'').split(/[,;\/\n]|\s{2,}|\sor\s/i).map(x=>x.trim()).filter(x=>digitsOf(x).length>=5);
+  }
+  function dialString(raw){
+    raw = String(raw||'').trim();
+    const d = digitsOf(raw);
+    if(!d) return '';
+    if(raw.startsWith('+')) return '+'+d;
+    if(/^[*#]/.test(raw)) return raw.replace(/[^\d*#+]/g,'');
+    const cc = (typeof settings!=='undefined' && settings.whatsappCC ? String(settings.whatsappCC) : '91').replace(/\D/g,'') || '91';
+    if(d.length===10) return '+'+cc+d;
+    if(d.length===12 && d.startsWith(cc)) return '+'+d;
+    return d;                      // landline with STD code (0161…) or a short number: dial as typed
+  }
+  function prettyNumber(n){
+    const d = n.replace(/[^\d]/g,'');
+    if(!n.startsWith('+') && /^\d+$/.test(n) && n.length>5 && n.length<=10) return n.slice(0,5)+' '+n.slice(5);
+    if(n.startsWith('+91') && d.length>=8) return '+91 '+d.slice(2,7)+' '+d.slice(7);
+    return n;
+  }
+
+  function loadRecents(){ try{ return JSON.parse(localStorage.getItem(REC_KEY)||'[]'); }catch(e){ return []; } }
+  function saveRecents(a){ try{ localStorage.setItem(REC_KEY, JSON.stringify(a.slice(0,40))); }catch(e){} }
+  function addRecent(name, phone){
+    const a = loadRecents().filter(r=> digitsOf(r.phone).slice(-10)!==digitsOf(phone).slice(-10));
+    a.unshift({ name:name||'', phone, t:Date.now() });
+    saveRecents(a);
+  }
+
+  function getContacts(){
+    if(contactsCache) return contactsCache;
+    const out = [], seen = new Set();
+    const push = (name, phoneRaw, sub, pending)=>{
+      splitNumbers(phoneRaw).forEach(p=>{
+        const k = name.toLowerCase()+'|'+digitsOf(p).slice(-10);
+        if(seen.has(k)) return; seen.add(k);
+        out.push({ name, phone:p, sub, pending });
+      });
+    };
+    try{ getAllPartyRows().forEach(r=>{
+      const ph = (typeof getPartyPhoneAny==='function' && getPartyPhoneAny(r.name)) || r.phone;
+      if(ph) push(r.name.trim(), ph, [r.type, r.city].filter(Boolean).join(' · '), r.pending);
+    }); }catch(e){}
+    try{ drList.forEach(d=>{ if(d && d.name && d.phone) push(String(d.name).trim(), d.phone, [d.type, d.city].filter(Boolean).join(' · '), 0); }); }catch(e){}
+    out.sort((a,b)=> a.name.localeCompare(b.name));
+    return contactsCache = out;
+  }
+
+  function build(){
+    if(ov) return;
+    ov = document.createElement('div');
+    ov.id = 'dlOverlay';
+    ov.innerHTML = `
+      <div class="dl-top"><span class="dl-ttl" id="dlTitle">Keypad</span><span><button id="dlClearRec" class="dl-clear" style="display:none;margin-right:10px;">Clear</button><button id="dlClose">Close</button></span></div>
+      <div class="dl-pane" id="dlPaneRecents">
+        <div class="dl-list" id="dlRecList"></div>
+      </div>
+      <div class="dl-pane" id="dlPaneContacts">
+        <div class="dl-search"><input id="dlSearch" type="search" placeholder="Search party or number" autocomplete="off"></div>
+        <div class="dl-list" id="dlConList"></div>
+      </div>
+      <div class="dl-pane on" id="dlPaneKeypad">
+        <div class="dl-num"><span id="dlNum"></span></div>
+        <div class="dl-who" id="dlWho"></div>
+        <div class="dl-pad">
+          ${[0,1,2,3,4].map(r=>`<div class="dl-row">${
+            r<4 ? KEYS.slice(r*3,r*3+3).map(k=>keyHtml(k)).join('')
+                : `<button class="dl-key ghost" tabindex="-1"></button><button class="dl-key call" id="dlCall" aria-label="Call">${ICON_CALL}</button><button class="dl-key del" id="dlDel" aria-label="Delete" hidden>${ICON_DEL}</button>`
+          }</div>`).join('')}
+        </div>
+      </div>
+      <div class="dl-tabs">
+        <button class="dl-tab" data-t="recents">${T_RECENT}<span>Recents</span></button>
+        <button class="dl-tab" data-t="contacts">${T_CONT}<span>Contacts</span></button>
+        <button class="dl-tab on" data-t="keypad">${T_PAD}<span>Keypad</span></button>
+      </div>`;
+    document.body.appendChild(ov);
+
+    function keyHtml(k){
+      const cls = k[0]==='*'?' star':(k[0]==='#'?' hash':'');
+      return `<button class="dl-key${cls}" data-k="${k[0]}"><span class="d">${k[0]}</span><span class="l">${k[1]==='+'?'+':k[1]}</span></button>`;
+    }
+
+    ov.querySelector('#dlClose').addEventListener('click', closeDialer);
+    ov.querySelectorAll('.dl-tab').forEach(b=> b.addEventListener('click', ()=> setTab(b.dataset.t)));
+    ov.querySelector('#dlSearch').addEventListener('input', renderContacts);
+    ov.querySelector('#dlClearRec').addEventListener('click', ()=>{ saveRecents([]); renderRecents(); });
+
+    ov.querySelectorAll('.dl-key[data-k]').forEach(b=>{
+      const k = b.dataset.k;
+      const down = e=>{
+        e.preventDefault(); holdFired = false;
+        if(k==='0'){ holdTimer = setTimeout(()=>{ holdFired = true; press('+'); }, 480); }
+      };
+      const up = e=>{
+        e.preventDefault(); clearTimeout(holdTimer);
+        if(k==='0' && holdFired) return;
+        press(k);
+      };
+      b.addEventListener('pointerdown', down);
+      b.addEventListener('pointerup', up);
+      b.addEventListener('pointerleave', ()=> clearTimeout(holdTimer));
+      b.addEventListener('contextmenu', e=> e.preventDefault());
+    });
+    const del = ov.querySelector('#dlDel');
+    let delTimer = null;
+    del.addEventListener('pointerdown', e=>{ e.preventDefault(); backspace(); delTimer = setTimeout(function rep(){ if(!number){ return; } backspace(); delTimer = setTimeout(rep, 70); }, 450); });
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=> del.addEventListener(ev, ()=> clearTimeout(delTimer)));
+    ov.querySelector('#dlCall').addEventListener('click', ()=> placeCall(number, matchFor(number) ? matchFor(number).name : ''));
+
+    document.addEventListener('keydown', e=>{
+      if(!ov.classList.contains('open')) return;
+      if(e.key==='Escape'){ closeDialer(); return; }
+      if(tab!=='keypad' || (e.target && e.target.tagName==='INPUT')) return;
+      if(/^[0-9*#+]$/.test(e.key)){ press(e.key); e.preventDefault(); }
+      else if(e.key==='Backspace'){ backspace(); e.preventDefault(); }
+      else if(e.key==='Enter'){ placeCall(number, matchFor(number) ? matchFor(number).name : ''); e.preventDefault(); }
+    });
+    document.addEventListener('paste', e=>{
+      if(!ov.classList.contains('open') || tab!=='keypad') return;
+      const t = (e.clipboardData && e.clipboardData.getData('text')) || '';
+      const c = t.replace(/[^\d+*#]/g,'');
+      if(c){ number = c.slice(0,24); renderKeypad(); e.preventDefault(); }
+    });
+  }
+
+  function press(k){
+    if(k==='+' && number.length) return;         // '+' is only valid as the first character
+    if(number.length>=24) return;
+    number += k; renderKeypad();
+    if(navigator.vibrate) try{ navigator.vibrate(8); }catch(e){}
+  }
+  function backspace(){ number = number.slice(0,-1); renderKeypad(); }
+
+  function matchFor(n){
+    const q = digitsOf(n);
+    if(q.length<3) return null;
+    const list = getContacts();
+    const hit = list.find(c=> digitsOf(c.phone).slice(-10).startsWith(q.replace(/^91(?=\d{10}$)/,'')) ) ||
+                list.find(c=> digitsOf(c.phone).includes(q));
+    return hit || null;
+  }
+  function renderKeypad(){
+    const numEl = ov.querySelector('#dlNum');
+    const shown = prettyNumber(number);
+    numEl.textContent = shown;
+    numEl.className = shown.length>16 ? 'xs' : (shown.length>11 ? 'sm' : '');
+    ov.querySelector('#dlDel').hidden = !number;
+    const who = ov.querySelector('#dlWho');
+    const m = matchFor(number);
+    if(m){
+      const more = getContacts().filter(c=> c!==m && digitsOf(c.phone).includes(digitsOf(number))).length;
+      who.innerHTML = `<b data-fill="1">${esc(m.name)}</b>${more? ' <span style="color:#8e8e93">and '+more+' more</span>':''}${m.pending>0?` · <span style="color:#ff6961">Pending ${esc(fmt(m.pending))}</span>`:''}`;
+      who.querySelector('[data-fill]').onclick = ()=>{ number = dialString(m.phone).replace(/^\+91(?=\d{10}$)/,''); renderKeypad(); };
+    } else who.innerHTML = '&nbsp;';
+  }
+
+  function ago(t){
+    const d = new Date(t), now = new Date();
+    const hm = d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+    if(d.toDateString()===now.toDateString()) return hm;
+    const y = new Date(now); y.setDate(now.getDate()-1);
+    if(d.toDateString()===y.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  }
+  function renderRecents(){
+    const a = loadRecents();
+    const box = ov.querySelector('#dlRecList');
+    ov.querySelector('#dlClearRec').style.display = (tab==='recents' && a.length) ? '' : 'none';
+    if(!a.length){ box.innerHTML = '<div class="dl-empty">No recent calls yet.<br>Calls you start from here show up here.</div>'; return; }
+    box.innerHTML = a.map((r,i)=>`<div class="dl-item" data-i="${i}">
+        <div class="dl-mid"><div class="n">${esc(r.name || prettyNumber(r.phone))}</div><div class="s">${r.name? esc(r.phone)+' · ' : ''}${esc(ago(r.t))}</div></div>
+        <div class="dl-go">${ICON_CALL}</div></div>`).join('');
+    box.querySelectorAll('.dl-item').forEach(el=> el.addEventListener('click', ()=>{ const r = a[Number(el.dataset.i)]; placeCall(r.phone, r.name); }));
+  }
+  function renderContacts(){
+    const q = (ov.querySelector('#dlSearch').value||'').trim().toLowerCase();
+    const qd = digitsOf(q);
+    const list = getContacts().filter(c=> !q || c.name.toLowerCase().includes(q) || (qd && digitsOf(c.phone).includes(qd)) || (c.sub||'').toLowerCase().includes(q));
+    const box = ov.querySelector('#dlConList');
+    if(!list.length){ box.innerHTML = '<div class="dl-empty">'+(getContacts().length?'No match.':'No party has a phone number saved yet.')+'</div>'; return; }
+    box.innerHTML = list.map((c,i)=>`<div class="dl-item" data-i="${i}">
+        <div class="dl-av">${esc(c.name.trim().charAt(0).toUpperCase())}</div>
+        <div class="dl-mid"><div class="n">${esc(c.name)}</div><div class="s">${esc(c.phone)}${c.sub?' · '+esc(c.sub):''}${c.pending>0?` · <span class="pd">Pending ${esc(fmt(c.pending))}</span>`:''}</div></div>
+        <div class="dl-go">${ICON_CALL}</div></div>`).join('');
+    box.querySelectorAll('.dl-item').forEach(el=> el.addEventListener('click', ()=>{ const c = list[Number(el.dataset.i)]; placeCall(c.phone, c.name); }));
+  }
+
+  function setTab(t){
+    tab = t;
+    ov.querySelectorAll('.dl-tab').forEach(b=> b.classList.toggle('on', b.dataset.t===t));
+    ov.querySelector('#dlPaneRecents').classList.toggle('on', t==='recents');
+    ov.querySelector('#dlPaneContacts').classList.toggle('on', t==='contacts');
+    ov.querySelector('#dlPaneKeypad').classList.toggle('on', t==='keypad');
+    ov.querySelector('#dlTitle').textContent = t==='recents' ? 'Recents' : t==='contacts' ? 'Contacts' : 'Keypad';
+    if(t==='recents') renderRecents(); else ov.querySelector('#dlClearRec').style.display = 'none';
+    if(t==='contacts') renderContacts();
+    if(t==='keypad') renderKeypad();
+  }
+
+  function placeCall(phone, name){
+    const dial = dialString(phone);
+    if(!digitsOf(dial)){ if(typeof toast==='function') toast('Enter a number first'); return; }
+    addRecent(name, dial);
+    window.location.href = 'tel:' + dial;
+  }
+
+  /* Public API */
+  window.openDialer = function(phone, name){
+    build();
+    contactsCache = null;                       // pick up any phone numbers edited since last time
+    number = '';
+    const nums = splitNumbers(phone);
+    document.body.classList.add('dl-open');
+    ov.classList.add('open');
+    const tb = document.getElementById('btnTopDialer'); if(tb) tb.classList.add('active');
+    if(nums.length>1 && name){                  // party has several numbers: let the user choose
+      ov.querySelector('#dlSearch').value = name;
+      setTab('contacts');
+    } else if(nums.length===1){
+      number = dialString(nums[0]).replace(/^\+91(?=\d{10}$)/,'');
+      setTab('keypad');
+    } else {
+      ov.querySelector('#dlSearch').value = '';
+      setTab(phone===undefined ? 'keypad' : 'contacts');
+    }
+  };
+  window.closeDialer = function(){
+    if(!ov) return;
+    ov.classList.remove('open');
+    const tb = document.getElementById('btnTopDialer'); if(tb) tb.classList.remove('active');
+    document.body.classList.remove('dl-open');
+  };
+  window.dialerFromName = function(name){
+    let p = '';
+    try{ p = getPartyPhoneAny(name); }catch(e){}
+    if(!p){ if(typeof toast==='function') toast('No phone number saved for this party'); return; }
+    openDialer(p, name);
+  };
+
+  /* Opened only from the upper shortcut bar */
+  const topBtn = document.getElementById('btnTopDialer');
+  if(topBtn) topBtn.addEventListener('click', ()=>{
+    if(ov && ov.classList.contains('open')) closeDialer(); else openDialer();
+  });
 })();
 </script>
 </body>
