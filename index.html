@@ -1527,6 +1527,7 @@
           <label class="scan-btn">📷 Take photo<input type="file" id="scanCamera" accept="image/*" capture="environment"></label>
           <label class="scan-btn alt">⬆ Upload document<input type="file" id="scanUpload" accept="image/*,application/pdf" multiple></label>
           <button type="button" class="ghost sm" id="btnScanKey">🔑 Gemini key</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;user-select:none;"><input type="checkbox" id="scanAiToggle" style="width:auto;margin:0;"> <span id="scanAiLabel">Gemini AI: ON</span></label>
         </div>
         <div class="scan-status" id="scanStatus"></div>
         <div class="scan-review" id="scanReview" style="display:none;">Auto-filled from the bill — bill qty/rates stay BOX-wise; stock, cost, MRP and sale rate are saved per strip using "Strips / box". Highlighted rows can contain mistakes. Please check every name, batch, expiry, quantity and rate, correct anything wrong, then save.</div>
@@ -5015,6 +5016,13 @@ window.removePurchaseRow = function(rid){
 /* ---------- New Purchase: fill from bill photo / document (Google Gemini) ---------- */
 const SCAN_KEY_LS = LS_PREFIX+'geminiKey';   // kept on this device only — never synced to the cloud
 const SCAN_MODELS = ['gemini-3.5-flash','gemini-3.1-flash-lite','gemini-2.5-flash'];   // free-tier Flash models, tried in order; falls back if one is unavailable (2.5 Flash shuts down 16 Oct 2026)
+const SCAN_AI_LS = LS_PREFIX+'geminiOn';
+function scanAiOn(){ try{ return localStorage.getItem(SCAN_AI_LS)!=='0'; }catch(e){ return true; } }
+function scanAiSync(){
+  const t = document.getElementById('scanAiToggle'), l = document.getElementById('scanAiLabel');
+  if(t) t.checked = scanAiOn();
+  if(l) l.textContent = scanAiOn() ? 'Gemini AI: ON' : 'Gemini AI: OFF (PDF read directly)';
+}
 function scanGetKey(){ try{ return localStorage.getItem(SCAN_KEY_LS)||''; }catch(e){ return ''; } }
 function scanAskKey(force){
   let k = scanGetKey();
@@ -5306,6 +5314,10 @@ async function scanHandleFiles(fileList){
     }catch(e){ console.warn('Local PDF read failed', e); }
   }
   /* Step 2 — photos, scanned bills or unfamiliar layouts: use Gemini (with automatic retries) */
+  if(!data && !scanAiOn()){
+    if(localData){ data = localData; viaLocal = true; }
+    else { scanSetStatus(files.every(isPdf) ? 'Could not read this PDF directly and Gemini AI is OFF. Switch Gemini AI ON to read it, or enter the items manually.' : 'Photos and scanned bills need Gemini AI. Switch Gemini AI ON and try again.', 'err'); return; }
+  }
   if(!data){
     const key = scanAskKey(false);
     if(!key){
@@ -5346,6 +5358,12 @@ function scanShowError(e){
   const el = document.getElementById(id);
   el.addEventListener('change', async ()=>{ const f = el.files; await scanHandleFiles(f); el.value = ''; });
 });
+document.getElementById('scanAiToggle').addEventListener('change', e=>{
+  try{ localStorage.setItem(SCAN_AI_LS, e.target.checked ? '1' : '0'); }catch(err){}
+  scanAiSync();
+  scanSetStatus(e.target.checked ? 'Gemini AI is ON.' : 'Gemini AI is OFF — PDF bills are read directly.');
+});
+scanAiSync();
 document.getElementById('btnScanKey').addEventListener('click', ()=>{
   const k = scanAskKey(true);
   scanSetStatus(k ? 'Gemini key saved on this device.' : '');
