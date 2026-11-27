@@ -5095,8 +5095,8 @@ let pdfjsPromise = null;
 function scanLoadPdfJs(){
   if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
   if(pdfjsPromise) return pdfjsPromise;
-  const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+PDFJS_VER+'/';
-  pdfjsPromise = new Promise((resolve,reject)=>{
+  const bases = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+PDFJS_VER+'/', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@'+PDFJS_VER+'/build/'];
+  const loadFrom = (base)=> new Promise((resolve,reject)=>{
     const s = document.createElement('script');
     s.src = base+'pdf.min.js';
     s.onload = async ()=>{
@@ -5106,9 +5106,13 @@ function scanLoadPdfJs(){
       }catch(e){ window.pdfjsLib.GlobalWorkerOptions.workerSrc = base+'pdf.worker.min.js'; }
       resolve(window.pdfjsLib);
     };
-    s.onerror = ()=>{ pdfjsPromise = null; reject(new Error('Could not load the PDF reader')); };
+    s.onerror = ()=>{ s.remove(); reject(new Error('Could not load the PDF reader')); };
     document.head.appendChild(s);
   });
+  pdfjsPromise = (async()=>{
+    for(const b of bases){ try{ return await loadFrom(b); }catch(e){} }
+    pdfjsPromise = null; throw new Error('Could not load the PDF reader');
+  })();
   return pdfjsPromise;
 }
 /* Turn one PDF into an array of text lines (top to bottom, left to right) */
@@ -5192,14 +5196,17 @@ async function scanCallGemini(parts, key){
   for(let round=0; round<ROUNDS; round++){
     let sawBusy = false;
     for(const model of SCAN_MODELS){
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent', {
-        method:'POST',
-        headers:{ 'content-type':'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          contents:[{ role:'user', parts }],
-          generationConfig:{ temperature:0, responseMimeType:'application/json', maxOutputTokens: 16000 }
-        })
-      });
+      let res;
+      try{
+        res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent', {
+          method:'POST',
+          headers:{ 'content-type':'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            contents:[{ role:'user', parts }],
+            generationConfig:{ temperature:0, responseMimeType:'application/json', maxOutputTokens: 16000 }
+          })
+        });
+      }catch(netErr){ const ne = new Error('network'); ne.network = true; ne.detail = String(netErr && netErr.message || netErr); throw ne; }
       if(!res.ok){
         let detail = ''; try{ const j = await res.json(); detail = (j.error && j.error.message) || ''; }catch(e){}
         const err = new Error(detail || ('Request failed ('+res.status+')')); err.status = res.status;
@@ -5327,7 +5334,12 @@ function scanShowError(e){
   if(e.status===401 || e.status===403 || (e.status===400 && /API key/i.test(e.message||''))){ scanSetStatus('The Gemini key was rejected. Tap "🔑 Gemini key" and paste a valid key from aistudio.google.com/apikey.', 'err'); }
   else if(e.status===429){ scanSetStatus('Free Gemini limit reached for now — wait a minute (or until tomorrow) and try again. PDF bills still work without AI.', 'err'); }
   else if(e.status>=500){ scanSetStatus('Gemini is overloaded right now (tried several times). Please try again in a few minutes. PDF bills are read without AI, so upload the PDF instead of a photo if you have it.', 'err'); }
-  else if(e instanceof TypeError){ scanSetStatus('Could not reach the service — check your internet connection.', 'err'); }
+  else if(e && e.network){
+    scanSetStatus(navigator.onLine===false
+      ? 'No internet connection. Connect and try again (PDF bills from a known supplier may still work offline).'
+      : 'Could not reach Google Gemini (generativelanguage.googleapis.com). Internet is on, so it is likely blocked by an ad-blocker/VPN/DNS/network, or the Gemini key is not allowed here. Try another network or turn the blocker off. If the bill is a PDF, upload the PDF — it is read without AI.', 'err');
+  }
+  else if(e instanceof TypeError){ console.error(e); scanSetStatus('Something went wrong while reading the bill ('+(e.message||'error')+'). Please try again or send me this message.', 'err'); }
   else { scanSetStatus(e.message || 'Could not read the bill.', 'err'); }
 }
 ['scanCamera','scanUpload'].forEach(id=>{
